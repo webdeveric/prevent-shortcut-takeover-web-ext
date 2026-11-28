@@ -11,5 +11,9 @@ engineStrict: true
 
 minimumReleaseAge: 2880 # 2 days
 
-minimumReleaseAgeExclude:
-  - '@webdeveric/utils@0.78.0'
+overrides:
+  esbuild@>=0.27.3 <0.28.1: ^0.28.1
+  vite@>=7.0.0 <=7.3.6: ^7.3.7
+
+update:
+  githubActions: true
