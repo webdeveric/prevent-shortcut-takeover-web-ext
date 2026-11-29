@@ -19,11 +19,7 @@ export const OptionsPage = (): ReactElement => {
 
       {process.env['NODE_ENV'] === 'development' && (
         <footer className="border-browser-popup-border popup-footer mt-4 flex flex-row flex-nowrap content-center items-center justify-center gap-3 rounded-sm border p-3">
-          <a href={window.location.href} target="_blank" rel="noreferrer" title="Open action popup URL in a new tab">
-            This page
-          </a>
-
-          <a href={window.location.href} target="_blank" rel="noreferrer" title="Open action popup URL in a new tab">
+          <a href={window.location.href} target="_blank" rel="noreferrer" title="Open options page URL in a new tab">
             This page
           </a>
 
