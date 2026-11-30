@@ -1,4 +1,6 @@
 allowBuilds:
+  '@swc/core': true
+  core-js: false
   esbuild: true
   spawn-sync: true
   unrs-resolver: true
@@ -10,6 +12,9 @@ enablePrePostScripts: true
 engineStrict: true
 
 minimumReleaseAge: 2880 # 2 days
+
+minimumReleaseAgeExclude:
+  - '@webdeveric/utils@2.0.0'
 
 overrides:
   esbuild@>=0.27.3 <0.28.1: ^0.28.1
