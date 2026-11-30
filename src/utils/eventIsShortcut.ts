@@ -1,9 +1,9 @@
 import type { Shortcut } from '@models/shortcut.js';
 
-import { createShortcutWithDefaults } from './createShortcutWithDefaults.js';
+import { createShortcut } from './createShortcut.js';
 
 export const eventIsShortcut = (event: KeyboardEvent, shortcutInput: Shortcut): boolean => {
-  const shortcut = createShortcutWithDefaults(shortcutInput);
+  const shortcut = createShortcut(shortcutInput);
 
   if (
     shortcut.altKey === event.altKey &&
