@@ -25,8 +25,7 @@
     "default_popup": "action.html"
   },
   "background": {
-    "scripts": ["background.js"],
-    "service_worker": "background.js"
+    "scripts": ["background.js"]
   },
   "options_ui": {
     "open_in_tab": false,
