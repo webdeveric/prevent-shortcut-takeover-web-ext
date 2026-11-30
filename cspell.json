@@ -16,6 +16,7 @@
     "prebuild",
     "preinstall",
     "presign",
+    "subresource",
     "textcolor",
     "tsgo",
     "typecheck",
