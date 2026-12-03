@@ -1,6 +1,7 @@
 import { runtime, storage, tabs, type Runtime } from 'webextension-polyfill';
 
 import { BrowserStorageKey, type StorageData } from '@models/storage.js';
+import { createShortcut } from '@utils/createShortcut.js';
 import { debug } from '@utils/logging.js';
 import { sendMessageToRuntime } from '@utils/sendMessageToRuntime.js';
 import type { ActiveTabChanged } from '@src/types.js';
@@ -13,20 +14,16 @@ async function getDefaultData(): Promise<StorageData> {
   return {
     [BrowserStorageKey.DisabledHosts]: [],
     [BrowserStorageKey.Shortcuts]: [
-      {
-        altKey: false,
+      createShortcut({
         ctrlKey: !isMac,
         metaKey: isMac,
-        shiftKey: false,
         key: 'k',
-      },
-      {
-        altKey: false,
+      }),
+      createShortcut({
         ctrlKey: !isMac,
         metaKey: isMac,
-        shiftKey: false,
         key: 'l',
-      },
+      }),
     ],
   };
 }
