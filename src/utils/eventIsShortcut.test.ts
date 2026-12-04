@@ -65,4 +65,20 @@ describe('eventIsShortcut', () => {
 
     expect(eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).toBe(false);
   });
+
+  it('does not match a selector when the target is not an Element', () => {
+    const event = {
+      altKey: false,
+      ctrlKey: true,
+      metaKey: false,
+      shiftKey: false,
+      key: 'k',
+      target: document,
+    };
+
+    shortcut.selector = 'body';
+
+    expect(() => eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).not.toThrow();
+    expect(eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).toBe(false);
+  });
 });
