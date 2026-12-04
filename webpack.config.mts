@@ -1,15 +1,16 @@
+import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { comment } from '@webdeveric/utils/comment';
-import { CleanWebpackPlugin } from 'clean-webpack-plugin';
 import CopyPlugin from 'copy-webpack-plugin';
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import WebExtPlugin from 'web-ext-plugin';
 // eslint-disable-next-line import/no-named-as-default
-import webpack, { type Configuration, type WebpackOptionsNormalized } from 'webpack';
+import webpack, { type Compiler, type Configuration, type WebpackOptionsNormalized } from 'webpack';
 import { WebpackAssetsManifest } from 'webpack-assets-manifest';
+import { SubresourceIntegrityPlugin } from 'webpack-subresource-integrity';
 
 import manifest from './src/manifest.json' with { type: 'json' };
 import tsconfig from './tsconfig.base.json' with { type: 'json' };
@@ -36,6 +37,34 @@ export default function (
     }, []),
   );
 
+  const assetsManifest = new WebpackAssetsManifest({
+    output: `build-manifest.json`,
+    integrity: true,
+    entrypoints: true,
+    sortManifest: false,
+    integrityHashes: ['sha256', 'sha512'],
+    transform(assets) {
+      const { entrypoints, ...assetsOnly } = assets;
+
+      return {
+        metadata: {
+          buildTimestamp,
+        },
+        assets: assetsOnly,
+        entrypoints,
+      };
+    },
+    customize(entry, _original, { utils, options }, asset) {
+      return {
+        value: {
+          output: utils.isKeyValuePair(entry) ? entry.value : entry,
+          size: asset?.source.size(),
+          integrity: asset?.info[options.integrityPropertyName],
+        },
+      };
+    },
+  });
+
   const config: Configuration = {
     target: 'browserslist',
     devtool: isProd ? false : 'inline-source-map',
@@ -49,8 +78,11 @@ export default function (
       outputModule: true,
     },
     output: {
+      crossOriginLoading: 'anonymous',
       path: resolve(dirname, 'dist'),
       filename: '[name].js',
+      chunkFilename: '[name].[contenthash].chunk.js',
+      clean: true,
     },
     stats: {
       errorDetails: runnerDebug,
@@ -58,6 +90,29 @@ export default function (
     optimization: {
       minimize: isProd,
       minimizer: ['...', new CssMinimizerPlugin()],
+      sideEffects: true,
+      splitChunks: {
+        chunks: 'all',
+        // Don't create a chunk unless it saves at least this much after minification —
+        // avoids tiny chunks whose HTTP overhead exceeds the size saving
+        minSize: 20_000,
+        // Split large chunks to reduce total JS parse time per page
+        maxSize: 244_000, // ~238 KiB, a reasonable initial-load budget per chunk
+        // 1 = split everything, minimizing duplication at the cost of more files
+        minChunks: 1,
+        cacheGroups: {
+          // Heavy, rarely-changing deps — split per entrypoint so pages only load what they need
+          vendor: {
+            test: /[/]node_modules[/]/,
+            name: (_module, chunks) => `vendors.${chunks.map((chunk) => chunk.name).join('.')}`,
+            chunks: 'all',
+            // Higher priority than the default group so node_modules always land here
+            priority: 10,
+            // Reuse an existing chunk instead of creating a new one
+            reuseExistingChunk: true,
+          },
+        },
+      },
     },
     module: {
       parser: {
@@ -66,17 +121,51 @@ export default function (
         },
       },
       rules: [
+        // TODO: use this once TS 7.1+ is supported by eslint and ts-loader
+        // {
+        //   test: /\.tsx?$/,
+        //   use: [
+        //     {
+        //       loader: 'ts-loader',
+        //       options: {
+        //         configFile: resolve(dirname, 'tsconfig.build.json'),
+        //       },
+        //     },
+        //   ],
+        //   exclude: /node_modules/,
+        // },
         {
           test: /\.tsx?$/,
-          use: [
-            {
-              loader: 'ts-loader',
-              options: {
-                configFile: resolve(dirname, 'tsconfig.build.json'),
-              },
-            },
-          ],
           exclude: /node_modules/,
+          use: {
+            loader: 'swc-loader',
+            options: {
+              jsc: {
+                parser: {
+                  syntax: 'typescript',
+                  tsx: true,
+                  decorators: false,
+                  dynamicImport: true,
+                },
+                transform: {
+                  react: {
+                    // Use the modern JSX transform (no need to import React)
+                    runtime: 'automatic',
+                    // development is set automatically by swc-loader based on webpack mode
+                    refresh: false, // Disable SWC's fast refresh since we're in a WebExtension context
+                  },
+                },
+                loose: false,
+              },
+              env: {
+                targets: 'Firefox >= 142',
+                mode: 'usage',
+                coreJs: '3',
+              },
+              sourceMaps: !isProd,
+              inlineSourcesContent: !isProd,
+            },
+          },
         },
         {
           test: /\.css$/i,
@@ -86,16 +175,13 @@ export default function (
     },
     resolve: {
       alias,
-      extensions: ['.ts', '.tsx', '.js', '.jsx', '.css'],
+      extensions: ['.ts', '.tsx', '.js', '.jsx', '.css', '...'],
       extensionAlias: {
         '.js': ['.ts', '.tsx', '.js'],
         '.jsx': ['.ts', '.tsx', '.js'],
       },
     },
     plugins: [
-      new CleanWebpackPlugin({
-        cleanStaleWebpackAssets: false,
-      }),
       new webpack.BannerPlugin({
         raw: true,
         entryOnly: true,
@@ -106,18 +192,11 @@ export default function (
           Source code and build instructions are available at ${manifest.homepage_url}
 
           Build timestamp: ${buildTimestamp}
-        `,
+          `,
           {
             type: 'legal',
           },
         ),
-      }),
-      new webpack.EnvironmentPlugin({
-        GITHUB_SHA: '',
-        GITHUB_REF: '',
-        GITHUB_HEAD_REF: '',
-        GITHUB_BASE_REF: '',
-        BUILD_TIMESTAMP: buildTimestamp,
       }),
       new MiniCssExtractPlugin(),
       new HtmlWebpackPlugin({
@@ -147,43 +226,59 @@ export default function (
       new CopyPlugin({
         patterns: [
           {
-            from: resolve(dirname, 'src', 'manifest.json'),
-            to: join(dirname, 'dist', 'manifest.json'),
-          },
-          {
             from: resolve(dirname, 'src', 'icons'),
             to: join(dirname, 'dist', 'icons'),
           },
         ],
       }),
-      !isProd &&
-        new WebpackAssetsManifest({
-          output: `build-manifest.json`,
-          integrity: true,
-          entrypoints: true,
-          sortManifest: false,
-          integrityHashes: ['sha256', 'sha512'],
-          transform(assets) {
-            const { entrypoints, ...assetsOnly } = assets;
+      new SubresourceIntegrityPlugin(),
+      // !isProd &&
+      assetsManifest,
+      {
+        apply(compiler: Compiler): void {
+          const PLUGIN_NAME = 'WebExtManifestJson';
 
-            return {
-              metadata: {
-                buildTimestamp,
+          compiler.hooks.thisCompilation.tap(PLUGIN_NAME, (compilation) => {
+            compilation.hooks.processAssets.tapPromise(
+              {
+                name: PLUGIN_NAME,
+                stage: compilation.compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
               },
-              assets: assetsOnly,
-              entrypoints,
-            };
-          },
-          customize(entry, _original, assetsManifest, asset) {
-            return {
-              value: {
-                output: assetsManifest.utils.isKeyValuePair(entry) ? entry.value : entry,
-                size: asset?.source.size(),
-                integrity: asset?.info[assetsManifest.options.integrityPropertyName],
+              async () => {
+                const manifestPath = resolve(dirname, 'src/manifest.json');
+                const packagePath = resolve(dirname, 'package.json');
+
+                // Watch these files so edits trigger a rebuild.
+                compilation.fileDependencies.add(manifestPath);
+                compilation.fileDependencies.add(packagePath);
+
+                // Read fresh on every build. `import()` would return a cached (and previously mutated) module.
+                const [manifestJson, pkg]: [typeof manifest, { version: string }] = await Promise.all([
+                  readFile(manifestPath, 'utf8').then(JSON.parse),
+                  readFile(packagePath, 'utf8').then(JSON.parse),
+                ]);
+
+                const assetsData = assetsManifest.toJSON();
+
+                manifestJson.version = pkg.version;
+
+                manifestJson.background.scripts = assetsData['entrypoints'].background.assets.js;
+
+                const firstContentScript = manifestJson.content_scripts[0];
+
+                if (firstContentScript) {
+                  firstContentScript.js = assetsData['entrypoints'].contentScript.assets.js;
+                }
+
+                compilation.emitAsset(
+                  'manifest.json',
+                  new compiler.webpack.sources.RawSource(JSON.stringify(manifestJson, null, 2)),
+                );
               },
-            };
-          },
-        }),
+            );
+          });
+        },
+      },
       new WebExtPlugin({
         buildPackage: isProd,
         artifactsDir: webExtConfig.artifactsDir,
