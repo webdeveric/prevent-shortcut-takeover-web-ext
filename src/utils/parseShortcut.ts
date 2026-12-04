@@ -1,6 +1,7 @@
 import { assertIsString } from '@webdeveric/utils/assertion/assertIsString';
 
-import { isFunctionKey } from '@utils/type-predicate.js';
+import { createShortcut } from '@utils/createShortcut.js';
+import { isFunctionKey, isModifierKeyName } from '@utils/type-predicate.js';
 import type { Shortcut } from '@models/shortcut.js';
 
 export const parseShortcut = (input: string): Shortcut | undefined => {
@@ -22,32 +23,17 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
 
   assertIsString(key, 'Invalid shortcut: key is required and must be a string');
 
-  const shortcut: Shortcut = { key };
+  const shortcut = createShortcut({ key });
 
-  // Loop over remaining parts to identify modifiers.
-  // The modifiers can be in any order.
-  for (const part of shortcutParts) {
-    switch (part.toLowerCase()) {
-      case 'ctrl':
-        shortcut.ctrlKey = true;
-        break;
-      case 'alt':
-        shortcut.altKey = true;
-        break;
-      case 'shift':
-        shortcut.shiftKey = true;
-        break;
-      case 'meta':
-        shortcut.metaKey = true;
-        break;
-    }
+  const modifierNames = shortcutParts.map((part) => part.toLowerCase()).filter(isModifierKeyName);
+
+  for (const name of modifierNames) {
+    const property = `${name}Key` satisfies keyof typeof shortcut;
+
+    shortcut[property] = true;
   }
 
-  const selector = selectorString.trim();
-
-  if (selector) {
-    shortcut.selector = selector;
-  }
+  shortcut.selector = selectorString.trim() || undefined;
 
   // Function keys are stored lowercased
   if (isFunctionKey(shortcut.key)) {
