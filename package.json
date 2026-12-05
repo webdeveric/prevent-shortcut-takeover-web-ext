@@ -43,6 +43,7 @@
     ]
   },
   "scripts": {
+    "clean": "rm -rf ./build ./cache. /coverage ./dist",
     "lint": "eslint ./*.{js,mjs,cjs,ts,mts,cts} ./src --ext .ts,.tsx,.js --fix",
     "spellcheck": "cspell \"./{.github,src,typings}/**/*\" \"./*.{md,js,mjs,cjs,ts,mts,cts,json}\"",
     "format": "prettier --write .",
