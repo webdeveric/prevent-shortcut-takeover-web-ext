@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 
 import { comment } from '@webdeveric/utils/comment';
 import CopyPlugin from 'copy-webpack-plugin';
+import corejsPackage from 'core-js/package.json' with { type: 'json' };
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
@@ -24,6 +25,8 @@ export default function (
   const dirname = import.meta.dirname;
   const runnerDebug = process.env['RUNNER_DEBUG'] === '1';
   const buildTimestamp = new Date().toISOString();
+  // The installed `core-js` minor version, so swc considers polyfills added after 3.0.
+  const corejsVersion = corejsPackage.version.split('.').slice(0, 2).join('.');
 
   const alias = Object.fromEntries(
     Object.entries(tsconfig.compilerOptions.paths).reduce<[key: string, path: string][]>((entries, [key, value]) => {
@@ -158,9 +161,9 @@ export default function (
                 loose: false,
               },
               env: {
-                targets: 'Firefox >= 142',
+                // `targets` is omitted so swc uses `browserslist` from `package.json`.
                 mode: 'usage',
-                coreJs: '3',
+                coreJs: corejsVersion,
               },
               sourceMaps: !isProd,
               inlineSourcesContent: !isProd,
