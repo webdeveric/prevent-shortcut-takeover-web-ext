@@ -13,27 +13,27 @@ describe('parseShortcut', () => {
   });
 
   it('parses a simple key', () => {
-    expect(parseShortcut('A')).toEqual(expect.objectContaining({ key: 'A' }));
-    expect(parseShortcut('Enter')).toEqual(expect.objectContaining({ key: 'Enter' }));
+    expect(parseShortcut('A')).toStrictEqual(createShortcut({ key: 'A' }));
+    expect(parseShortcut('Enter')).toStrictEqual(createShortcut({ key: 'Enter' }));
   });
 
   it('parses a function key', () => {
-    expect(parseShortcut('f1')).toEqual(expect.objectContaining({ key: 'f1' }));
-    expect(parseShortcut('F1')).toEqual(expect.objectContaining({ key: 'f1' }));
-    expect(parseShortcut('F12')).toEqual(expect.objectContaining({ key: 'f12' }));
+    expect(parseShortcut('f1')).toStrictEqual(createShortcut({ key: 'f1' }));
+    expect(parseShortcut('F1')).toStrictEqual(createShortcut({ key: 'f1' }));
+    expect(parseShortcut('F12')).toStrictEqual(createShortcut({ key: 'f12' }));
   });
 
   it('parses a key with single modifier', () => {
-    expect(parseShortcut('Ctrl + A')).toEqual(expect.objectContaining({ key: 'A', ctrlKey: true }));
-    expect(parseShortcut('Alt + B')).toEqual(expect.objectContaining({ key: 'B', altKey: true }));
-    expect(parseShortcut('Shift + C')).toEqual(expect.objectContaining({ key: 'C', shiftKey: true }));
-    expect(parseShortcut('Meta + D')).toEqual(expect.objectContaining({ key: 'D', metaKey: true }));
+    expect(parseShortcut('Ctrl + A')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true }));
+    expect(parseShortcut('Alt + B')).toStrictEqual(createShortcut({ key: 'B', altKey: true }));
+    expect(parseShortcut('Shift + C')).toStrictEqual(createShortcut({ key: 'C', shiftKey: true }));
+    expect(parseShortcut('Meta + D')).toStrictEqual(createShortcut({ key: 'D', metaKey: true }));
   });
 
   it('parses a key with multiple modifiers', () => {
-    expect(parseShortcut('Ctrl + Alt + A')).toEqual(expect.objectContaining({ key: 'A', ctrlKey: true, altKey: true }));
-    expect(parseShortcut('Ctrl + Shift + Alt + Meta + F1')).toEqual(
-      expect.objectContaining({
+    expect(parseShortcut('Ctrl + Alt + A')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true, altKey: true }));
+    expect(parseShortcut('Ctrl + Shift + Alt + Meta + F1')).toStrictEqual(
+      createShortcut({
         key: 'f1',
         ctrlKey: true,
         shiftKey: true,
@@ -44,16 +44,16 @@ describe('parseShortcut', () => {
   });
 
   it('parses with selector', () => {
-    expect(parseShortcut('Ctrl + A on .selector')).toEqual(
-      expect.objectContaining({ key: 'A', ctrlKey: true, selector: '.selector' }),
+    expect(parseShortcut('Ctrl + A on .selector')).toStrictEqual(
+      createShortcut({ key: 'A', ctrlKey: true, selector: '.selector' }),
     );
-    expect(parseShortcut('F1 on #id')).toEqual(expect.objectContaining({ key: 'f1', selector: '#id' }));
+    expect(parseShortcut('F1 on #id')).toStrictEqual(createShortcut({ key: 'f1', selector: '#id' }));
   });
 
   it('handles case insensitive modifiers', () => {
-    expect(parseShortcut('CTRL + a')).toEqual(expect.objectContaining({ key: 'a', ctrlKey: true }));
-    expect(parseShortcut('ctrl + alt + SHIFT + Enter')).toEqual(
-      expect.objectContaining({
+    expect(parseShortcut('CTRL + a')).toStrictEqual(createShortcut({ key: 'a', ctrlKey: true }));
+    expect(parseShortcut('ctrl + alt + SHIFT + Enter')).toStrictEqual(
+      createShortcut({
         key: 'Enter',
         ctrlKey: true,
         altKey: true,
@@ -63,9 +63,9 @@ describe('parseShortcut', () => {
   });
 
   it('handles extra spaces', () => {
-    expect(parseShortcut('  Ctrl   +   A  ')).toEqual(expect.objectContaining({ key: 'A', ctrlKey: true }));
-    expect(parseShortcut('Foo + Ctrl + A   on   .selector   ')).toEqual(
-      expect.objectContaining({ key: 'A', ctrlKey: true, selector: '.selector' }),
+    expect(parseShortcut('  Ctrl   +   A  ')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true }));
+    expect(parseShortcut('Foo + Ctrl + A   on   .selector   ')).toStrictEqual(
+      createShortcut({ key: 'A', ctrlKey: true, selector: '.selector' }),
     );
   });
 
