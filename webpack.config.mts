@@ -232,7 +232,6 @@ export default function (
         ],
       }),
       new SubresourceIntegrityPlugin(),
-      // !isProd &&
       assetsManifest,
       {
         apply(compiler: Compiler): void {
@@ -274,6 +273,15 @@ export default function (
                   'manifest.json',
                   new compiler.webpack.sources.RawSource(JSON.stringify(manifestJson, null, 2)),
                 );
+
+                // `build-manifest.json` is only needed during development, so don't ship it in the extension package.
+                if (isProd) {
+                  for (const asset of compilation.getAssets()) {
+                    if (asset.info['assetsManifest']) {
+                      compilation.deleteAsset(asset.name);
+                    }
+                  }
+                }
               },
             );
           });
