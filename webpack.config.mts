@@ -7,6 +7,7 @@ import corejsPackage from 'core-js/package.json' with { type: 'json' };
 import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import MinimizerPlugin from 'minimizer-webpack-plugin';
 import WebExtPlugin from 'web-ext-plugin';
 // eslint-disable-next-line import/no-named-as-default
 import webpack, { type Compiler, type Configuration, type WebpackOptionsNormalized } from 'webpack';
@@ -68,6 +69,9 @@ export default function (
     },
   });
 
+  // Every minified asset's license comments are extracted into this one file.
+  const licensesFilename = 'LICENSES.txt';
+
   const config: Configuration = {
     target: 'browserslist',
     devtool: isProd ? false : 'inline-source-map',
@@ -92,7 +96,23 @@ export default function (
     },
     optimization: {
       minimize: isProd,
-      minimizer: ['...', new CssMinimizerPlugin()],
+      minimizer: [
+        // Replaces webpack's default JS minimizer so every asset's extracted comments go to one shared file.
+        // Assets that name the same file are merged into it, without repeating a comment.
+        new MinimizerPlugin({
+          minify: MinimizerPlugin.terserMinify,
+          // Same options webpack's default minimizer uses.
+          minimizerOptions: {
+            compress: {
+              passes: 2,
+            },
+          },
+          extractComments: {
+            filename: licensesFilename,
+          },
+        }),
+        new CssMinimizerPlugin(),
+      ],
       sideEffects: true,
       splitChunks: {
         chunks: 'all',
@@ -276,6 +296,26 @@ export default function (
                   'manifest.json',
                   new compiler.webpack.sources.RawSource(JSON.stringify(manifestJson, null, 2)),
                 );
+
+                // The minimizer merges extracted comments into one file but only drops exact duplicates,
+                // and a comment that ended its source file keeps a trailing newline the others lack.
+                const licenses = compilation.getAsset(licensesFilename);
+
+                if (licenses) {
+                  const comments = new Set(
+                    licenses.source
+                      .source()
+                      .toString()
+                      .split(/\n{2,}/)
+                      .map((block) => block.trim())
+                      .filter(Boolean),
+                  );
+
+                  compilation.updateAsset(
+                    licensesFilename,
+                    new compiler.webpack.sources.RawSource(`${[...comments].join('\n\n')}\n`),
+                  );
+                }
 
                 // `build-manifest.json` is only needed during development, so don't ship it in the extension package.
                 if (isProd) {
