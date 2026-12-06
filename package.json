@@ -25,18 +25,34 @@
     "url": "https://github.com/webdeveric/prevent-shortcut-takeover-web-ext/issues"
   },
   "homepage": "https://github.com/webdeveric/prevent-shortcut-takeover-web-ext",
-  "packageManager": "pnpm@11.29.0+sha512.d913f9b37cd5fe6780052e809774edabb7bdcf69a6e6d9b8fd3b38bc052fa8a7d891b6c201a38fb504a07ffce2e5e8c262ef54fb8f57db62f22d353a30bc8a96",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.26.0",
+      "onFail": "warn"
+    },
+    "runtime": [
+      {
+        "name": "node",
+        "version": "^26.14.0",
+        "onFail": "download"
+      }
+    ]
+  },
   "scripts": {
+    "clean": "rm -rf ./build ./cache ./coverage ./dist",
     "lint": "eslint ./*.{js,mjs,cjs,ts,mts,cts} ./src --ext .ts,.tsx,.js --fix",
     "spellcheck": "cspell \"./{.github,src,typings}/**/*\" \"./*.{md,js,mjs,cjs,ts,mts,cts,json}\"",
     "format": "prettier --write .",
     "web-ext": "web-ext build",
     "postweb-ext": "web-ext lint",
-    "prebuild": "pnpm spellcheck",
-    "build": "NODE_OPTIONS='--experimental-json-modules --no-warnings' webpack --mode production",
-    "build:dev": "NODE_OPTIONS='--experimental-json-modules --no-warnings' webpack --mode development",
-    "start": "NODE_OPTIONS='--experimental-json-modules --no-warnings' webpack --mode development --watch",
-    "start:prod": "NODE_OPTIONS='--experimental-json-modules --no-warnings' webpack --mode production --watch",
+    "build": "webpack --mode production",
+    "build:dev": "webpack --mode development",
+    "start": "webpack --mode development --watch",
+    "start:prod": "webpack --mode production --watch",
     "presign": "pnpm build",
     "sign": "web-ext sign",
     "test": "vitest --passWithNoTests",
@@ -45,43 +61,40 @@
     "version": "sync-package-version ./src/manifest.json | xargs git add",
     "prepare": "husky"
   },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --cache --fix"
-    ],
-    "*.{js,jsx,ts,tsx,json,md,css}": [
-      "cspell lint --no-progress --no-summary --no-must-find-files",
-      "prettier --write"
-    ]
-  },
   "browserslist": [
-    "Firefox >= 140"
+    "Firefox >= 142"
   ],
   "dependencies": {
     "@types/webextension-polyfill": "^0.12.6",
-    "@webdeveric/utils": "^1.6.0",
+    "@webdeveric/utils": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0",
+    "@swc/core": "^1.16.22",
     "@tailwindcss/webpack": "^4.3.5",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@7.1.0-dev.20261202.1",
     "@vitest/coverage-v8": "^5.1.2",
     "@webdeveric/eslint-config-ts": "^0.12.1",
     "@webdeveric/prettier-config": "^0.4.0",
     "@webdeveric/sync-package-version": "^0.7.3",
     "clean-webpack-plugin": "^4.0.0",
+    "commitlint": "^21.3.0",
+    "commitlint-plugin-cspell": "^0.9.5",
     "copy-webpack-plugin": "^14.0.0",
-    "cspell": "^10.5.2",
+    "core-js": "^3.51.0",
+    "cspell": "^10.7.0",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
     "eslint": "^8.57.1",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-no-unsanitized": "^4.1.5",
     "eslint-plugin-react": "^7.37.5",
@@ -89,19 +102,22 @@
     "happy-dom": "^21.0.4",
     "html-webpack-plugin": "^5.6.8",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "mini-css-extract-plugin": "^2.10.2",
-    "prettier": "^3.10.1",
+    "minimizer-webpack-plugin": "^5.14.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "swc-loader": "^0.2.7",
     "tailwindcss": "^4.3.5",
     "ts-loader": "^9.6.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2",
-    "web-ext": "^10.8.0",
+    "web-ext": "^10.9.0",
     "web-ext-plugin": "^2.13.0",
     "webpack": "^5.113.0",
     "webpack-assets-manifest": "^6.5.6",
-    "webpack-cli": "^7.3.1"
+    "webpack-cli": "^7.3.1",
+    "webpack-subresource-integrity": "~5.1.0"
   }
 }

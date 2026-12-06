@@ -16,9 +16,10 @@ export const formatShortcut = (shortcut?: Shortcut): string => {
     .map(([modifierKey]) => capitalize(modifierKey.replace(/Key$/, '')))
     .join(' + ');
 
-  // Function keys are stored lowercased (e.g. "f1") by getShortcutFromEvent,
-  // but should display in their conventional uppercase form (e.g. "F1").
-  const displayKey = isFunctionKey(key) ? key.toUpperCase() : key;
+  // Function keys are stored lowercased (e.g. "f1") but should
+  // display in their conventional uppercase form (e.g. "F1").
+  // The space key is named, since a literal space is trimmed away by `parseShortcut`.
+  const displayKey = key === ' ' ? 'Space' : isFunctionKey(key) ? key.toUpperCase() : key;
 
   return `${mod ? `${mod} + ` : ''}${displayKey}${selector ? ` on ${selector}` : ''}`;
 };

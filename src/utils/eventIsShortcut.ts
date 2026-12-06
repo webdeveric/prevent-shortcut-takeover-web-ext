@@ -1,18 +1,18 @@
 import type { Shortcut } from '@models/shortcut.js';
 
-import { createShortcutWithDefaults } from './createShortcutWithDefaults.js';
+import { createShortcut } from './createShortcut.js';
 
 export const eventIsShortcut = (event: KeyboardEvent, shortcutInput: Shortcut): boolean => {
-  const shortcut = createShortcutWithDefaults(shortcutInput);
+  const shortcut = createShortcut(shortcutInput);
 
   if (
     shortcut.altKey === event.altKey &&
     shortcut.ctrlKey === event.ctrlKey &&
     shortcut.metaKey === event.metaKey &&
     shortcut.shiftKey === event.shiftKey &&
-    shortcut.key === event.key.toLocaleLowerCase()
+    shortcut.key === event.key.toLowerCase()
   ) {
-    return shortcut.selector ? !!event.target && (event.target as Element).matches(shortcut.selector) : true;
+    return shortcut.selector ? event.target instanceof Element && event.target.matches(shortcut.selector) : true;
   }
 
   return false;

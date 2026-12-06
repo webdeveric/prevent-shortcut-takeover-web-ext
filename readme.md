@@ -12,7 +12,7 @@ You can get this addon at https://addons.mozilla.org/en-US/firefox/addon/prevent
 
 ## Local development
 
-1. `corepack enable`
+1. [Install `pnpm` 12+](https://pnpm.io/installation)
 1. `pnpm install`
 1. `pnpm start`
 

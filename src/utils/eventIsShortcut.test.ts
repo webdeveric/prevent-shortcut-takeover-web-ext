@@ -23,6 +23,15 @@ describe('eventIsShortcut', () => {
     expect(eventIsShortcut(event, shortcut)).toBe(true);
   });
 
+  it('matches a stored shortcut with an uppercase key', () => {
+    const event = new KeyboardEvent('keydown', {
+      ctrlKey: true,
+      key: 'k',
+    });
+
+    expect(eventIsShortcut(event, { ctrlKey: true, key: 'K' })).toBe(true);
+  });
+
   it('returns false', () => {
     const event = new KeyboardEvent('keydown', {
       key: 'l',
@@ -63,6 +72,22 @@ describe('eventIsShortcut', () => {
 
     shortcut.selector = '#some-id';
 
+    expect(eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).toBe(false);
+  });
+
+  it('does not match a selector when the target is not an Element', () => {
+    const event = {
+      altKey: false,
+      ctrlKey: true,
+      metaKey: false,
+      shiftKey: false,
+      key: 'k',
+      target: document,
+    };
+
+    shortcut.selector = 'body';
+
+    expect(() => eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).not.toThrow();
     expect(eventIsShortcut(event as unknown as KeyboardEvent, shortcut)).toBe(false);
   });
 });

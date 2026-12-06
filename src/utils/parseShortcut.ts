@@ -1,6 +1,8 @@
 import { assertIsString } from '@webdeveric/utils/assertion/assertIsString';
+import { assertPredicate, type ErrorFactory } from '@webdeveric/utils/assertion/assertPredicate';
 
-import { isFunctionKey } from '@utils/type-predicate.js';
+import { createShortcut } from '@utils/createShortcut.js';
+import { isModifierKeyName } from '@utils/type-predicate.js';
 import type { Shortcut } from '@models/shortcut.js';
 
 export const parseShortcut = (input: string): Shortcut | undefined => {
@@ -10,7 +12,14 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
     return;
   }
 
-  const [shortcutString = '', selectorString = ''] = formatted.split(' on ');
+  const cssSelectorSeparator = ' on ';
+
+  const separatorIndex = formatted.indexOf(cssSelectorSeparator);
+
+  const shortcutString = separatorIndex === -1 ? formatted : formatted.slice(0, separatorIndex);
+
+  const selector =
+    separatorIndex === -1 ? undefined : formatted.slice(separatorIndex + cssSelectorSeparator.length).trimStart();
 
   const shortcutParts = shortcutString
     .trim()
@@ -22,36 +31,19 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
 
   assertIsString(key, 'Invalid shortcut: key is required and must be a string');
 
-  const shortcut: Shortcut = { key };
+  // `formatShortcut` names the space key, since a literal space can't survive trimming.
+  const shortcut = createShortcut({ key: key.toLowerCase() === 'space' ? ' ' : key, selector });
 
-  // Loop over remaining parts to identify modifiers.
-  // The modifiers can be in any order.
+  const getModifierKeyError: ErrorFactory = (value) => new RangeError(`Invalid shortcut: unknown modifier "${value}"`);
+
   for (const part of shortcutParts) {
-    switch (part.toLowerCase()) {
-      case 'ctrl':
-        shortcut.ctrlKey = true;
-        break;
-      case 'alt':
-        shortcut.altKey = true;
-        break;
-      case 'shift':
-        shortcut.shiftKey = true;
-        break;
-      case 'meta':
-        shortcut.metaKey = true;
-        break;
-    }
-  }
+    const name = part.toLowerCase();
 
-  const selector = selectorString.trim();
+    assertPredicate(name, isModifierKeyName, getModifierKeyError);
 
-  if (selector) {
-    shortcut.selector = selector;
-  }
+    const property = `${name}Key` satisfies keyof typeof shortcut;
 
-  // Function keys are stored lowercased
-  if (isFunctionKey(shortcut.key)) {
-    shortcut.key = shortcut.key.toLowerCase();
+    shortcut[property] = true;
   }
 
   return shortcut;

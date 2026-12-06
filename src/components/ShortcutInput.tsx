@@ -2,8 +2,8 @@ import { useCallback, useState, type ChangeEventHandler, type FunctionComponent,
 
 import { Input, type InputProps } from '@components/Input.js';
 import { metaKeyPattern } from '@src/constants.js';
+import { createShortcut } from '@utils/createShortcut.js';
 import { formatShortcut } from '@utils/formatShortcut.js';
-import { getShortcutFromEvent } from '@utils/getShortcutFromEvent.js';
 import { hasModifier } from '@utils/hasModifier.js';
 import { isFunctionKey } from '@utils/type-predicate.js';
 
@@ -28,7 +28,7 @@ export const ShortcutInput: FunctionComponent<ShortcutInputProps> = (props) => {
     // Only set the shortcut if a non-modifier key is pressed along with at least one modifier key,
     // or if a function key (F1-F12) is pressed (modifiers optional)
     if (!metaKeyPattern.test(event.key) && (hasModifierKey || isFunctionKey(event.key))) {
-      setValue(formatShortcut(getShortcutFromEvent(event)));
+      setValue(formatShortcut(createShortcut(event)));
     }
 
     if (!hasModifierKey && (event.key === 'Tab' || event.key === 'Enter')) {

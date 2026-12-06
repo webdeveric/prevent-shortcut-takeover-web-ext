@@ -4,6 +4,7 @@
   "words": [
     "accentcolor",
     "browserslist",
+    "commitlint",
     "corejs",
     "corepack",
     "devtool",
@@ -16,6 +17,7 @@
     "prebuild",
     "preinstall",
     "presign",
+    "subresource",
     "textcolor",
     "tsgo",
     "typecheck",

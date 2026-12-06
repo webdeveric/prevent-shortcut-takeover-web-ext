@@ -1,5 +1,17 @@
-import type { Pretty } from '@webdeveric/utils/types/utils';
+import type { Pretty, Writable } from '@webdeveric/utils/types/utils';
 import type { Manifest } from 'webextension-polyfill';
+
+export type BaseShortcut = Writable<Pick<KeyboardEvent, 'key'>>;
+
+export type ModifierKeys = Writable<Partial<Pick<KeyboardEvent, 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'>>>;
+
+export type ModifierKeyName = keyof ModifierKeys extends `${infer Name}Key` ? Name : never;
+
+export type FunctionKey = `${'F' | 'f'}${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
+
+export type ShortcutSelector = {
+  selector?: string;
+};
 
 /**
  * These are the property keys for the `theme.colors` object.

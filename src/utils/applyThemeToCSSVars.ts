@@ -2,7 +2,7 @@ import { isRgbaTuple, isRgbTuple } from '@utils/isRgbTuple.js';
 import { debug } from '@utils/logging.js';
 import type { ThemeColor, ThemeColorProperties, ThemeColors } from '@src/types.js';
 
-import type { KeyValueTuple } from '@webdeveric/utils/types';
+import type { KeyValueTuple } from '@webdeveric/utils/types/tuples';
 
 export function themeColorToCssValue(color: ThemeColor | null | undefined): string | undefined {
   if (!color) {
@@ -82,9 +82,10 @@ function getThemeColorsKeys(themeColors?: ThemeColors | null): ThemeColorPropert
 }
 
 export function applyThemeToCSSVars(themeColors: ThemeColors | null | undefined): void {
-  const entries = getThemeColorsKeys(themeColors).map(
-    (key): KeyValueTuple<ThemeColorProperties, ThemeColor | null> => [key, themeColors?.[key] ?? null],
-  );
+  const entries = getThemeColorsKeys(themeColors).map((key): KeyValueTuple<ThemeColorProperties, ThemeColor | null> => [
+    key,
+    themeColors?.[key] ?? null,
+  ]);
 
   for (const [key, value] of entries) {
     applyStyleProperty(`--browser-${key.replaceAll('_', '-')}`, value);

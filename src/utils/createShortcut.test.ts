@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { createShortcutWithDefaults } from './createShortcutWithDefaults.js';
+import { createShortcut } from './createShortcut.js';
 
-describe('createShortcutWithDefaults', () => {
+describe('createShortcut()', () => {
   it('returns a Shortcut with default properties', () => {
-    const shortcut = createShortcutWithDefaults({ ctrlKey: true, key: 'k' });
+    const shortcut = createShortcut({ ctrlKey: true, key: 'k' });
 
     expect(shortcut).toMatchObject({
       altKey: false,
@@ -17,7 +17,7 @@ describe('createShortcutWithDefaults', () => {
   });
 
   it('returns a Shortcut for a bare function key', () => {
-    const shortcut = createShortcutWithDefaults({ key: 'f1' });
+    const shortcut = createShortcut({ key: 'f1' });
 
     expect(shortcut).toMatchObject({
       altKey: false,
@@ -27,5 +27,11 @@ describe('createShortcutWithDefaults', () => {
       selector: undefined,
       key: 'f1',
     });
+  });
+
+  it('lowercases the key', () => {
+    expect(createShortcut({ key: 'K' }).key).toBe('k');
+    expect(createShortcut({ key: 'F1' }).key).toBe('f1');
+    expect(createShortcut({ key: 'Enter' }).key).toBe('enter');
   });
 });
