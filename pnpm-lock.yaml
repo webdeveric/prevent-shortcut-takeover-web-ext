@@ -2788,8 +2788,8 @@ packages:
     resolution: {integrity: sha512-b6suED+5/3rTpUBdG1gupIl8MPFCAMA0QXwmljLhvCUKcUvdE4gWky9zpuGCcXHOsz4J9wPGNWq6OKpmIzz3hQ==}
     hasBin: true
 
-  flatted@3.6.0:
-    resolution: {integrity: sha512-1Szo+c/GCm/cKBovrfT0Wpqw7fiqZg/xzlZtLtvWlYyvT4zUGZTS8Qo3sXPQ0nWqMg3N4nEFL2Ukzrjnsopwbg==}
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
@@ -6844,7 +6844,7 @@ snapshots:
       cspell-glob: 10.7.0
       cspell-io: 10.7.0
       cspell-lib: 10.7.0
-      flatted: 3.6.0
+      flatted: 3.6.1
       semver: 7.8.6
       tinyglobby: 0.2.17
 
@@ -7595,18 +7595,18 @@ snapshots:
 
   flat-cache@3.2.0:
     dependencies:
-      flatted: 3.6.0
+      flatted: 3.6.1
       keyv: 4.5.4
       rimraf: 3.0.2
 
   flat-cache@4.0.1:
     dependencies:
-      flatted: 3.6.0
+      flatted: 3.6.1
       keyv: 4.5.4
 
   flat@5.0.2: {}
 
-  flatted@3.6.0: {}
+  flatted@3.6.1: {}
 
   for-each@0.3.5:
     dependencies:
