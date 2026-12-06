@@ -32,7 +32,7 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
   assertIsString(key, 'Invalid shortcut: key is required and must be a string');
 
   // `formatShortcut` names the space key, since a literal space can't survive trimming.
-  const shortcut = createShortcut({ key: key === 'Space' ? ' ' : key, selector });
+  const shortcut = createShortcut({ key: key.toLowerCase() === 'space' ? ' ' : key, selector });
 
   const getModifierKeyError: ErrorFactory = (value) => new RangeError(`Invalid shortcut: unknown modifier "${value}"`);
 
