@@ -21,9 +21,6 @@ export const isModifierKeyName = is('alt', 'ctrl', 'meta', 'shift') satisfies Ty
 
 /**
  * Determines if a given value is a valid function key (F1-F12).
- *
- * Matches F1-F12 (case-insensitive because keys are stored lowercased via
- * getShortcutFromEvent, but arrive uppercase from `KeyboardEvent.key` in the browser).
  */
 export const isFunctionKey = matching<FunctionKey>(/^F([1-9]|1[0-2])$/i);
 

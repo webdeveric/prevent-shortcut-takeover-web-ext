@@ -16,8 +16,8 @@ export const formatShortcut = (shortcut?: Shortcut): string => {
     .map(([modifierKey]) => capitalize(modifierKey.replace(/Key$/, '')))
     .join(' + ');
 
-  // Function keys are stored lowercased (e.g. "f1") by getShortcutFromEvent,
-  // but should display in their conventional uppercase form (e.g. "F1").
+  // Function keys are stored lowercased (e.g. "f1") but should
+  // display in their conventional uppercase form (e.g. "F1").
   const displayKey = isFunctionKey(key) ? key.toUpperCase() : key;
 
   return `${mod ? `${mod} + ` : ''}${displayKey}${selector ? ` on ${selector}` : ''}`;
