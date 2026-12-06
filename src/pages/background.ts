@@ -14,15 +14,24 @@ async function getDefaultData(): Promise<StorageData> {
   return {
     [BrowserStorageKey.DisabledHosts]: [],
     [BrowserStorageKey.Shortcuts]: [
+      // Ctrl+K focuses the browser search bar.
       createShortcut({
         ctrlKey: !isMac,
         metaKey: isMac,
         key: 'k',
       }),
+      // Ctrl+L focuses the browser address bar.
       createShortcut({
         ctrlKey: !isMac,
         metaKey: isMac,
         key: 'l',
+      }),
+      // Ctrl+Shift+K opens the dev tools panel.
+      createShortcut({
+        shiftKey: true,
+        ctrlKey: !isMac,
+        metaKey: isMac,
+        key: 'k',
       }),
     ],
   };
@@ -35,6 +44,11 @@ async function handleInstalled(details: Runtime.OnInstalledDetailsType): Promise
 
   const defaultData = await getDefaultData();
   const currentData = await storage.local.get(null);
+
+  debug({
+    defaultData,
+    currentData,
+  });
 
   // Enure the current shape of the data is present in `Storage`.
   await storage.local.set({
