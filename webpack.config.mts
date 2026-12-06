@@ -72,6 +72,32 @@ export default function (
   // Every minified asset's license comments are extracted into this one file.
   const licensesFilename = 'LICENSES.txt';
 
+  const banner = comment(
+    `
+    ${manifest.name} (${manifest.version})
+
+    Source code and build instructions are available at ${manifest.homepage_url}
+
+    Build timestamp: ${buildTimestamp}
+    `,
+    {
+      type: 'legal',
+    },
+  );
+
+  // The minimizer serializes its options for worker threads, so comment filters must be regular expressions, not
+  // functions. Terser tests them against the comment's text (without the `/*` and `*/`).
+  const bannerMarker = `Build timestamp: ${buildTimestamp}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // Matches the extension's own banner.
+  const bannerCommentRegExp = new RegExp(bannerMarker);
+
+  // The minimizer's default "some" condition, excluding the extension's own banner.
+  const thirdPartyLegalCommentRegExp = new RegExp(
+    `^(?![\\s\\S]*${bannerMarker})(?:[\\s\\S]*(?:@preserve|@lic|@cc_on)|\\**!)`,
+    'i',
+  );
+
   const config: Configuration = {
     target: 'browserslist',
     devtool: isProd ? false : 'inline-source-map',
@@ -107,8 +133,14 @@ export default function (
             compress: {
               passes: 2,
             },
+            format: {
+              // Keep the extension's own banner in the output.
+              comments: bannerCommentRegExp,
+            },
           },
           extractComments: {
+            // Extract third-party license comments, but not the extension's own banner.
+            condition: thirdPartyLegalCommentRegExp,
             filename: '[file].LICENSE.txt',
             // The per-asset file sits beside its asset; point at the combined file instead.
             banner: (commentsFile: string) =>
@@ -212,20 +244,9 @@ export default function (
       new webpack.BannerPlugin({
         raw: true,
         entryOnly: true,
-        // Add the banner after minification, so the minimizer doesn't extract it into `LICENSES.txt`.
-        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
-        banner: comment(
-          `
-          ${manifest.name} (${manifest.version})
-
-          Source code and build instructions are available at ${manifest.homepage_url}
-
-          Build timestamp: ${buildTimestamp}
-          `,
-          {
-            type: 'legal',
-          },
-        ),
+        // Added before minification (the default stage), so content hashes and SRI hashes include it.
+        // The minimizer keeps it in place instead of extracting it; see `bannerCommentRegExp`.
+        banner,
       }),
       new MiniCssExtractPlugin(),
       new HtmlWebpackPlugin({
