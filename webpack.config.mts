@@ -97,8 +97,9 @@ export default function (
     optimization: {
       minimize: isProd,
       minimizer: [
-        // Replaces webpack's default JS minimizer so every asset's extracted comments go to one shared file.
-        // Assets that name the same file are merged into it, without repeating a comment.
+        // Replaces webpack's default JS minimizer so extracted comments can be combined into one file.
+        // Each asset's comments go to their own file (the plugin's own merge splits on blank lines,
+        // which can drop paragraphs of multi-paragraph licenses); `WebExtManifestJson` combines them.
         new MinimizerPlugin({
           minify: MinimizerPlugin.terserMinify,
           // Same options webpack's default minimizer uses.
@@ -108,7 +109,10 @@ export default function (
             },
           },
           extractComments: {
-            filename: licensesFilename,
+            filename: '[file].LICENSE.txt',
+            // The per-asset file sits beside its asset; point at the combined file instead.
+            banner: (commentsFile: string) =>
+              `For license information please see ${'../'.repeat(commentsFile.split('/').length - 1)}${licensesFilename}`,
           },
         }),
         new CssMinimizerPlugin(),
@@ -208,6 +212,8 @@ export default function (
       new webpack.BannerPlugin({
         raw: true,
         entryOnly: true,
+        // Add the banner after minification, so the minimizer doesn't extract it into `LICENSES.txt`.
+        stage: webpack.Compilation.PROCESS_ASSETS_STAGE_REPORT,
         banner: comment(
           `
           ${manifest.name} (${manifest.version})
@@ -297,23 +303,28 @@ export default function (
                   new compiler.webpack.sources.RawSource(JSON.stringify(manifestJson, null, 2)),
                 );
 
-                // The minimizer merges extracted comments into one file but only drops exact duplicates,
-                // and a comment that ended its source file keeps a trailing newline the others lack.
-                const licenses = compilation.getAsset(licensesFilename);
+                // Combine every asset's extracted comments into one file, without repeating a comment.
+                // Whole comments are matched (not blank-line separated blocks), so a paragraph shared by
+                // two different licenses is kept in both.
+                const comments = new Set<string>();
 
-                if (licenses) {
-                  const comments = new Set(
-                    licenses.source
+                for (const asset of compilation.getAssets()) {
+                  if (asset.info['extractedComments']) {
+                    for (const [extracted] of asset.source
                       .source()
                       .toString()
-                      .split(/\n{2,}/)
-                      .map((block) => block.trim())
-                      .filter(Boolean),
-                  );
+                      .matchAll(/\/\*[\s\S]*?\*\/|\/\/.*/g)) {
+                      comments.add(extracted);
+                    }
 
-                  compilation.updateAsset(
+                    compilation.deleteAsset(asset.name);
+                  }
+                }
+
+                if (comments.size > 0) {
+                  compilation.emitAsset(
                     licensesFilename,
-                    new compiler.webpack.sources.RawSource(`${[...comments].join('\n\n')}\n`),
+                    new compiler.webpack.sources.RawSource(`${[...comments].sort().join('\n\n')}\n`),
                   );
                 }
 
