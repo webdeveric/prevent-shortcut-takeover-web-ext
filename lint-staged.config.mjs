@@ -3,7 +3,7 @@
  */
 export default {
   '*.{js,cjs,mjs,ts,cts,mts,tsx}': ['eslint --cache --fix', 'prettier --write'],
-  '*.{json,md}': 'prettier --write',
+  '*.{json,md,css}': 'prettier --write',
   '*': (files) => {
     return [
       `cspell lint --no-progress --no-summary --no-must-find-files ${files.join(' ')}`,
