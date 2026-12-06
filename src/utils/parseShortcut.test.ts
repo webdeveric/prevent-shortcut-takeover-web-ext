@@ -49,6 +49,19 @@ describe('parseShortcut', () => {
     );
   });
 
+  it('parses the space key by name', () => {
+    expect(parseShortcut('Ctrl + Space')).toStrictEqual(createShortcut({ key: ' ', ctrlKey: true }));
+    expect(parseShortcut('ctrl + space on body')).toStrictEqual(
+      createShortcut({ key: ' ', ctrlKey: true, selector: 'body' }),
+    );
+  });
+
+  it('round-trips the space key through formatShortcut', () => {
+    const shortcut = createShortcut({ key: ' ', ctrlKey: true });
+
+    expect(parseShortcut(formatShortcut(shortcut))).toStrictEqual(shortcut);
+  });
+
   it('parses with selector', () => {
     expect(parseShortcut('Ctrl + A on .selector')).toStrictEqual(
       createShortcut({ key: 'a', ctrlKey: true, selector: '.selector' }),

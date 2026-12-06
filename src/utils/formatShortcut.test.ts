@@ -29,4 +29,8 @@ describe('formatShortcut', () => {
   it('displays function keys with modifiers in uppercase', () => {
     expect(formatShortcut(createShortcut({ ctrlKey: true, key: 'f5' }))).toEqual('Ctrl + F5');
   });
+
+  it('displays the space key by name', () => {
+    expect(formatShortcut(createShortcut({ ctrlKey: true, key: ' ' }))).toEqual('Ctrl + Space');
+  });
 });
