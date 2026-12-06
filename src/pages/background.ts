@@ -26,13 +26,20 @@ async function getDefaultData(): Promise<StorageData> {
         metaKey: isMac,
         key: 'l',
       }),
-      // Ctrl+Shift+K opens the dev tools panel.
-      createShortcut({
-        shiftKey: true,
-        ctrlKey: !isMac,
-        metaKey: isMac,
-        key: 'k',
-      }),
+      // Allow opening the web console.
+      createShortcut(
+        isMac
+          ? {
+              altKey: true,
+              metaKey: true,
+              key: '˚', // Cmd+Opt+K
+            }
+          : {
+              shiftKey: true,
+              ctrlKey: true,
+              key: 'k',
+            },
+      ),
     ],
   };
 }
