@@ -23,6 +23,15 @@ describe('eventIsShortcut', () => {
     expect(eventIsShortcut(event, shortcut)).toBe(true);
   });
 
+  it('matches a stored shortcut with an uppercase key', () => {
+    const event = new KeyboardEvent('keydown', {
+      ctrlKey: true,
+      key: 'k',
+    });
+
+    expect(eventIsShortcut(event, { ctrlKey: true, key: 'K' })).toBe(true);
+  });
+
   it('returns false', () => {
     const event = new KeyboardEvent('keydown', {
       key: 'l',

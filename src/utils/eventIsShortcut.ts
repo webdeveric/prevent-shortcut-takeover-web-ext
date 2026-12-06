@@ -10,7 +10,7 @@ export const eventIsShortcut = (event: KeyboardEvent, shortcutInput: Shortcut): 
     shortcut.ctrlKey === event.ctrlKey &&
     shortcut.metaKey === event.metaKey &&
     shortcut.shiftKey === event.shiftKey &&
-    shortcut.key === event.key.toLocaleLowerCase()
+    shortcut.key === event.key.toLowerCase()
   ) {
     return shortcut.selector ? event.target instanceof Element && event.target.matches(shortcut.selector) : true;
   }

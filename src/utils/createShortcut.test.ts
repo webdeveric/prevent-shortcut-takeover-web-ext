@@ -28,4 +28,10 @@ describe('createShortcut()', () => {
       key: 'f1',
     });
   });
+
+  it('lowercases the key', () => {
+    expect(createShortcut({ key: 'K' }).key).toBe('k');
+    expect(createShortcut({ key: 'F1' }).key).toBe('f1');
+    expect(createShortcut({ key: 'Enter' }).key).toBe('enter');
+  });
 });

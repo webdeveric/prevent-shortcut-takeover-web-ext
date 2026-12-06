@@ -18,6 +18,10 @@ describe('shortcutsEqual', () => {
     expect(shortcutsEqual(s1, s2)).toBe(true);
   });
 
+  it('compares keys case-insensitively', () => {
+    expect(shortcutsEqual({ ctrlKey: true, key: 'K' }, { ctrlKey: true, key: 'k' })).toBe(true);
+  });
+
   it('Modifier keys that are undefined are treated as false', () => {
     const s1 = createShortcut({ key: 'k', altKey: false });
     const s2 = createShortcut({ key: 'k', altKey: undefined });

@@ -8,9 +8,11 @@ const checkModifierKey = (left: boolean | undefined = false, right: boolean | un
 
 /**
  * Compare two shortcuts for equality, treating `undefined` modifier keys as `false`.
+ *
+ * Keys are compared case-insensitively so shortcuts stored before keys were lowercased still match.
  */
 export const shortcutsEqual = (left: Shortcut, right: Shortcut): boolean =>
-  left.key === right.key &&
+  left.key.toLowerCase() === right.key.toLowerCase() &&
   left.selector === right.selector &&
   checkModifierKey(left.altKey, right.altKey) &&
   checkModifierKey(left.ctrlKey, right.ctrlKey) &&
