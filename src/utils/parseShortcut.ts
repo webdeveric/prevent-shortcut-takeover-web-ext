@@ -1,7 +1,8 @@
 import { assertIsString } from '@webdeveric/utils/assertion/assertIsString';
+import { assertPredicate, type ErrorFactory } from '@webdeveric/utils/assertion/assertPredicate';
 
 import { createShortcut } from '@utils/createShortcut.js';
-import { isFunctionKey, isModifierKeyName } from '@utils/type-predicate.js';
+import { isModifierKeyName } from '@utils/type-predicate.js';
 import type { Shortcut } from '@models/shortcut.js';
 
 export const parseShortcut = (input: string): Shortcut | undefined => {
@@ -11,7 +12,14 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
     return;
   }
 
-  const [shortcutString = '', selectorString = ''] = formatted.split(' on ');
+  const cssSelectorSeparator = ' on ';
+
+  const separatorIndex = formatted.indexOf(cssSelectorSeparator);
+
+  const shortcutString = separatorIndex === -1 ? formatted : formatted.slice(0, separatorIndex);
+
+  const selector =
+    separatorIndex === -1 ? undefined : formatted.slice(separatorIndex + cssSelectorSeparator.length).trimStart();
 
   const shortcutParts = shortcutString
     .trim()
@@ -23,21 +31,18 @@ export const parseShortcut = (input: string): Shortcut | undefined => {
 
   assertIsString(key, 'Invalid shortcut: key is required and must be a string');
 
-  const shortcut = createShortcut({ key });
+  const shortcut = createShortcut({ key, selector });
 
-  const modifierNames = shortcutParts.map((part) => part.toLowerCase()).filter(isModifierKeyName);
+  const getModifierKeyError: ErrorFactory = (value) => new RangeError(`Invalid shortcut: unknown modifier "${value}"`);
 
-  for (const name of modifierNames) {
+  for (const part of shortcutParts) {
+    const name = part.toLowerCase();
+
+    assertPredicate(name, isModifierKeyName, getModifierKeyError);
+
     const property = `${name}Key` satisfies keyof typeof shortcut;
 
     shortcut[property] = true;
-  }
-
-  shortcut.selector = selectorString.trim() || undefined;
-
-  // Function keys are stored lowercased
-  if (isFunctionKey(shortcut.key)) {
-    shortcut.key = shortcut.key.toLowerCase();
   }
 
   return shortcut;

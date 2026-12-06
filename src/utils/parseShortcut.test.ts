@@ -13,8 +13,14 @@ describe('parseShortcut', () => {
   });
 
   it('parses a simple key', () => {
-    expect(parseShortcut('A')).toStrictEqual(createShortcut({ key: 'A' }));
-    expect(parseShortcut('Enter')).toStrictEqual(createShortcut({ key: 'Enter' }));
+    expect(parseShortcut('a')).toStrictEqual(createShortcut({ key: 'a' }));
+    expect(parseShortcut('Enter')).toStrictEqual(createShortcut({ key: 'enter' }));
+  });
+
+  it('stores keys lowercased so they match keyboard events', () => {
+    expect(parseShortcut('Ctrl + K')).toStrictEqual(createShortcut({ key: 'k', ctrlKey: true }));
+    // cspell:ignore arrowup
+    expect(parseShortcut('ArrowUp')).toStrictEqual(createShortcut({ key: 'arrowup' }));
   });
 
   it('parses a function key', () => {
@@ -24,14 +30,14 @@ describe('parseShortcut', () => {
   });
 
   it('parses a key with single modifier', () => {
-    expect(parseShortcut('Ctrl + A')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true }));
-    expect(parseShortcut('Alt + B')).toStrictEqual(createShortcut({ key: 'B', altKey: true }));
-    expect(parseShortcut('Shift + C')).toStrictEqual(createShortcut({ key: 'C', shiftKey: true }));
-    expect(parseShortcut('Meta + D')).toStrictEqual(createShortcut({ key: 'D', metaKey: true }));
+    expect(parseShortcut('Ctrl + A')).toStrictEqual(createShortcut({ key: 'a', ctrlKey: true }));
+    expect(parseShortcut('Alt + B')).toStrictEqual(createShortcut({ key: 'b', altKey: true }));
+    expect(parseShortcut('Shift + C')).toStrictEqual(createShortcut({ key: 'c', shiftKey: true }));
+    expect(parseShortcut('Meta + D')).toStrictEqual(createShortcut({ key: 'd', metaKey: true }));
   });
 
   it('parses a key with multiple modifiers', () => {
-    expect(parseShortcut('Ctrl + Alt + A')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true, altKey: true }));
+    expect(parseShortcut('Ctrl + Alt + A')).toStrictEqual(createShortcut({ key: 'a', ctrlKey: true, altKey: true }));
     expect(parseShortcut('Ctrl + Shift + Alt + Meta + F1')).toStrictEqual(
       createShortcut({
         key: 'f1',
@@ -45,16 +51,29 @@ describe('parseShortcut', () => {
 
   it('parses with selector', () => {
     expect(parseShortcut('Ctrl + A on .selector')).toStrictEqual(
-      createShortcut({ key: 'A', ctrlKey: true, selector: '.selector' }),
+      createShortcut({ key: 'a', ctrlKey: true, selector: '.selector' }),
     );
     expect(parseShortcut('F1 on #id')).toStrictEqual(createShortcut({ key: 'f1', selector: '#id' }));
+  });
+
+  it('keeps selectors that contain " on "', () => {
+    expect(parseShortcut('Ctrl + k on [title="turn on lights"]')).toStrictEqual(
+      createShortcut({ key: 'k', ctrlKey: true, selector: '[title="turn on lights"]' }),
+    );
+  });
+
+  it('throws on unknown modifiers', () => {
+    expect(() => parseShortcut('Cmd + k')).toThrow(new RangeError('Invalid shortcut: unknown modifier "cmd"'));
+    expect(() => parseShortcut('Control + Shift + k')).toThrow(
+      new RangeError('Invalid shortcut: unknown modifier "control"'),
+    );
   });
 
   it('handles case insensitive modifiers', () => {
     expect(parseShortcut('CTRL + a')).toStrictEqual(createShortcut({ key: 'a', ctrlKey: true }));
     expect(parseShortcut('ctrl + alt + SHIFT + Enter')).toStrictEqual(
       createShortcut({
-        key: 'Enter',
+        key: 'enter',
         ctrlKey: true,
         altKey: true,
         shiftKey: true,
@@ -63,9 +82,9 @@ describe('parseShortcut', () => {
   });
 
   it('handles extra spaces', () => {
-    expect(parseShortcut('  Ctrl   +   A  ')).toStrictEqual(createShortcut({ key: 'A', ctrlKey: true }));
-    expect(parseShortcut('Foo + Ctrl + A   on   .selector   ')).toStrictEqual(
-      createShortcut({ key: 'A', ctrlKey: true, selector: '.selector' }),
+    expect(parseShortcut('  Ctrl   +   A  ')).toStrictEqual(createShortcut({ key: 'a', ctrlKey: true }));
+    expect(parseShortcut('Ctrl + A   on   .selector   ')).toStrictEqual(
+      createShortcut({ key: 'a', ctrlKey: true, selector: '.selector' }),
     );
   });
 
